@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#ffffff">
+<title>🛒 รายการซื้อของ — ออร่าจัง Oracle</title>
+<style>
+  :root{
+    --bg:#f5f6fb; --card:#ffffff; --card2:#f0f1f9;
+    --ink:#1f2333; --muted:#71768f; --line:#e6e8f2; --line2:#eef0f7;
+    --aura:#7c6cf0; --aura-soft:#efedfe; --good:#16a34a; --warn:#d97706; --danger:#ef4444;
+    --done:#aeb2c7;
+    --shadow:0 1px 3px rgba(30,35,60,.06),0 6px 20px rgba(30,35,60,.05);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Sarabun","Noto Sans Thai",Tahoma,sans-serif;
+    background:var(--bg); color:var(--ink); min-height:100vh; padding:16px; padding-bottom:120px;
+  }
+  .wrap{max-width:740px;margin:0 auto}
+  header{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+  header h1{font-size:1.25rem;margin:0;font-weight:800}
+  header .moon{font-size:1.5rem}
+  .tagline{color:var(--muted);font-size:.78rem;margin:0 0 16px 34px}
+
+  .bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+  button{
+    font-family:inherit;cursor:pointer;border:none;border-radius:11px;
+    padding:10px 14px;font-size:.86rem;font-weight:600;color:var(--ink);
+    background:var(--card);border:1px solid var(--line);transition:transform .08s,background .15s,box-shadow .15s;
+  }
+  button:hover{box-shadow:var(--shadow)}
+  button:active{transform:scale(.96)}
+  button.primary{background:linear-gradient(135deg,var(--aura),#9c8bf5);color:#fff;border:none}
+  button.ghost{background:transparent;color:var(--muted)}
+  button.sm{padding:7px 11px;font-size:.78rem;border-radius:9px}
+
+  .summary{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;box-shadow:var(--shadow)}
+  .stat .k{color:var(--muted);font-size:.72rem;margin-bottom:4px}
+  .stat .v{font-size:1.1rem;font-weight:800}
+  .stat .v small{font-size:.7rem;color:var(--muted);font-weight:600}
+  .stat.left .v{color:var(--aura)}
+  .stat.done .v{color:var(--good)}
+
+  .search{width:100%;margin-bottom:16px}
+  input,textarea{
+    width:100%;font-family:inherit;font-size:.9rem;color:var(--ink);
+    background:var(--card);border:1px solid var(--line);border-radius:11px;padding:11px 12px;
+  }
+  input::placeholder,textarea::placeholder{color:#aab0c6}
+  input:focus,textarea:focus{outline:none;border-color:var(--aura);box-shadow:0 0 0 3px var(--aura-soft)}
+
+  /* groups */
+  .group{margin-bottom:22px}
+  .ghead{display:flex;align-items:center;gap:8px;margin:0 2px 10px;flex-wrap:wrap}
+  .ghead .gname{font-weight:800;font-size:.98rem}
+  .ghead .gcount{font-size:.72rem;color:var(--muted);background:var(--card2);border-radius:999px;padding:2px 9px}
+  .ghead .gsub{margin-left:auto;font-weight:800;color:var(--aura);font-size:.9rem}
+
+  ul.list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:9px}
+  li.item{
+    background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:12px 12px 12px 10px;display:flex;gap:10px;align-items:flex-start;box-shadow:var(--shadow);
+  }
+  li.item.done{opacity:.62;background:var(--card2)}
+  li.item.done .name{text-decoration:line-through;color:var(--done)}
+  .check{
+    flex:0 0 26px;height:26px;width:26px;border-radius:8px;border:2px solid var(--line);
+    background:#fff;margin-top:2px;display:grid;place-items:center;font-size:1rem;color:#fff;cursor:pointer;
+  }
+  .check.on{background:var(--good);border-color:var(--good)}
+  .body{flex:1;min-width:0;cursor:pointer}
+  .row1{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+  .name{font-weight:700;font-size:1rem;word-break:break-word}
+  .price{white-space:nowrap;font-weight:800;color:var(--aura)}
+  .price.zero{color:var(--muted);font-weight:600;font-size:.8rem}
+  .meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;align-items:center}
+  .chip{font-size:.72rem;background:var(--card2);border-radius:999px;padding:2px 9px;color:var(--muted)}
+  .note{color:var(--muted);font-size:.82rem;margin-top:7px;white-space:pre-wrap;word-break:break-word}
+  .links{margin-top:8px;display:flex;flex-wrap:wrap;gap:8px}
+  a.link{font-size:.78rem;color:var(--aura);text-decoration:none;border:1px solid var(--line);border-radius:9px;padding:4px 9px;background:#fff}
+  a.link:hover{background:var(--aura-soft)}
+
+  .empty{text-align:center;color:var(--muted);padding:46px 10px}
+  .empty .big{font-size:2.4rem;margin-bottom:8px}
+
+  /* Modal */
+  .scrim{position:fixed;inset:0;background:rgba(31,35,51,.35);backdrop-filter:blur(2px);display:none;align-items:flex-end;justify-content:center;z-index:50}
+  .scrim.open{display:flex}
+  .sheet{background:#fff;border:1px solid var(--line);border-radius:20px 20px 0 0;width:100%;max-width:740px;padding:18px;max-height:90vh;overflow:auto;box-shadow:0 -10px 40px rgba(30,35,60,.15)}
+  @media(min-width:600px){.scrim{align-items:center}.sheet{border-radius:20px}}
+  .sheet h2{margin:0 0 14px;font-size:1.05rem}
+  .field{margin-bottom:12px}
+  .field label{display:block;font-size:.78rem;color:var(--muted);margin-bottom:5px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .sheet .bar{margin:18px 0 0}
+
+  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(40px);
+    background:var(--ink);color:#fff;padding:11px 18px;border-radius:12px;
+    font-size:.85rem;opacity:0;transition:.25s;z-index:99;pointer-events:none;box-shadow:var(--shadow)}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  .linkbanner{display:none;align-items:center;gap:8px;background:var(--aura-soft);border:1px solid #d9d4fb;color:#5b51c4;
+    border-radius:11px;padding:9px 12px;font-size:.78rem;margin-bottom:14px}
+  .linkbanner.show{display:flex}
+
+  .fab{position:fixed;right:18px;bottom:24px;z-index:40}
+  .fab button{width:58px;height:58px;border-radius:50%;font-size:1.7rem;padding:0;color:#fff;
+    background:linear-gradient(135deg,var(--aura),#9c8bf5);border:none;box-shadow:0 8px 22px rgba(124,108,240,.4)}
+
+  footer{text-align:center;color:#aab0c6;font-size:.72rem;margin-top:28px;line-height:1.7}
+
+  /* ประตูล็อกอิน (soft gate) */
+  .gate{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;padding:20px;
+    background:linear-gradient(160deg,#f5f6fb,#ece9fb)}
+  .gate.hide{display:none}
+  .gatecard{background:#fff;border:1px solid var(--line);border-radius:22px;padding:30px 26px;max-width:340px;width:100%;text-align:center;box-shadow:0 14px 50px rgba(30,35,60,.12)}
+  .gatecard .gmoon{font-size:2.2rem}
+  .gatecard h2{margin:8px 0 4px;font-size:1.2rem}
+  .gatecard p{color:var(--muted);font-size:.82rem;margin:0 0 16px}
+  .gatecard input{text-align:center;font-size:1rem;margin-bottom:12px}
+  .gatecard button{width:100%}
+  .gateerr{color:var(--danger);font-size:.8rem;min-height:18px;margin:10px 0 0}
+  .gatenote{color:#aab0c6;font-size:.68rem;margin-top:16px;line-height:1.5}
+</style>
+</head>
+<body>
+
+<!-- ประตูล็อกอิน -->
+<div class="gate" id="gate">
+  <div class="gatecard">
+    <div class="gmoon">🌙</div>
+    <h2>รายการซื้อของ</h2>
+    <p>ใส่รหัสผ่านเพื่อเข้าใช้งาน</p>
+    <input id="pw" type="password" placeholder="รหัสผ่าน" autocomplete="current-password" onkeydown="if(event.key==='Enter')tryUnlock()">
+    <button class="primary" onclick="tryUnlock()">เข้าสู่ระบบ</button>
+    <div class="gateerr" id="gateerr"></div>
+    <div class="gatenote">🌟 ออร่าจัง Oracle · ประตูเบาๆ กันคนทั่วไป<br>ไม่ใช่ระบบความปลอดภัยจริง อย่าเก็บความลับ</div>
+  </div>
+</div>
+
+<div class="wrap">
+  <header>
+    <span class="moon">🌙</span>
+    <h1>รายการซื้อของ</h1>
+  </header>
+  <p class="tagline">ออร่าที่มองไม่เห็น แต่ทุกอย่างราบรื่นเพราะมีมัน ✨</p>
+
+  <div class="linkbanner" id="linkbanner">
+    🔗 โหมดลิ้งค์: แก้ไขได้เลย — ลิ้งค์ในแถบที่อยู่จะอัปเดตอัตโนมัติ คัดลอกส่งกลับได้
+  </div>
+
+  <div class="bar">
+    <button class="primary" onclick="openAdd()">＋ เพิ่มของ</button>
+    <button class="ghost sm" onclick="shareLink()">🔗 คัดลอกลิ้งค์</button>
+    <button class="ghost sm" onclick="exportJSON()">⬇️ สำรองไฟล์</button>
+    <button class="ghost sm" onclick="document.getElementById('imp').click()">⬆️ นำเข้า</button>
+    <input type="file" id="imp" accept="application/json" style="display:none" onchange="importJSON(event)">
+  </div>
+
+  <div class="summary">
+    <div class="stat"><div class="k">รวมทั้งหมด</div><div class="v" id="s-total">฿0</div></div>
+    <div class="stat done"><div class="k">ซื้อแล้ว</div><div class="v" id="s-done">฿0</div></div>
+    <div class="stat left"><div class="k">ยังไม่ซื้อ</div><div class="v" id="s-left">฿0</div></div>
+  </div>
+
+  <input class="search" id="q" placeholder="🔎 ค้นหาชื่อ / หมวด / โน้ต..." oninput="render()">
+
+  <div id="groups"></div>
+
+  <footer>
+    🌟 จัดทำโดย <b>ออร่าจัง Oracle</b> (AI) · Rule 6: Oracle Never Pretends to Be Human<br>
+    ข้อมูลเก็บในเครื่องนี้ + ฝังในลิ้งค์ · กด "คัดลอกลิ้งค์" เพื่อเปิด/แก้ที่เครื่องอื่น
+  </footer>
+</div>
+
+<div class="fab"><button onclick="openAdd()" aria-label="เพิ่มของ">＋</button></div>
+
+<!-- Add/Edit sheet -->
+<div class="scrim" id="scrim">
+  <div class="sheet">
+    <h2 id="sheetTitle">เพิ่มของ</h2>
+    <input type="hidden" id="f-id">
+    <div class="field">
+      <label>ชื่อสินค้า *</label>
+      <input id="f-name" placeholder="เช่น นมจืด, กระดาษ A4">
+    </div>
+    <div class="grid2">
+      <div class="field"><label>ราคา/ชิ้น (บาท)</label><input id="f-price" type="number" inputmode="decimal" placeholder="0" min="0" step="0.01"></div>
+      <div class="field"><label>จำนวน</label><input id="f-qty" type="number" inputmode="numeric" placeholder="1" min="1" step="1"></div>
+    </div>
+    <div class="field">
+      <label>หมวดหมู่</label>
+      <input id="f-cat" list="cats" placeholder="เลือก/พิมพ์หมวด">
+      <datalist id="cats"></datalist>
+    </div>
+    <div class="field">
+      <label>รายละเอียด / โน้ต</label>
+      <textarea id="f-note" rows="2" placeholder="ยี่ห้อ ขนาด สี หรือสิ่งที่ต้องจำ..."></textarea>
+    </div>
+    <div class="field">
+      <label>ลิ้งค์ข้อมูล (วางได้หลายอัน เว้นบรรทัด)</label>
+      <textarea id="f-links" rows="2" placeholder="https://... (หน้าสินค้า / รีวิว / ร้าน)"></textarea>
+    </div>
+    <div class="bar">
+      <button class="primary" onclick="saveItem()">💾 บันทึก</button>
+      <button class="ghost" onclick="closeSheet()">ยกเลิก</button>
+      <button class="ghost sm" id="delBtn" style="margin-left:auto;color:var(--danger)" onclick="deleteCurrent()">🗑️ ลบ</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const KEY = 'aurajang.shoppinglist.v2';
+let items = [];
+let linkMode = false;  // เปิดจากลิ้งค์ หรือกดคัดลอกลิ้งค์แล้ว → ซิงค์ข้อมูลลง URL อัตโนมัติ
+
+/* ลำดับหมวดที่อยากให้แสดงก่อน (หมวดอื่นต่อท้ายตามลำดับที่เจอ) */
+const CAT_ORDER = [
+  '🧊 ตู้เย็น · เลือก 1 (ซื้อ 2)',
+  '📺 ทีวี 43 นิ้ว · เลือก 1 (ซื้อ 4)',
+  '📺 ทีวี 55 นิ้ว · เลือก 1 (ซื้อ 2)',
+  '🔩 ขาแขวนทีวี · เลือก 1',
+  '🪑 เฟอร์นิเจอร์/สำนักงาน',
+  '🧹 ของใช้ทั่วไป',
+  '🤔 ยังไม่แน่ใจ',
+];
+
+/* ---------- รายการตั้งต้น (ตาต้าให้ไว้ 16 มิ.ย. 2026) ---------- */
+const SEED = [
+  {id:'i01',done:false,name:'ตู้เย็น Hitachi 2 ประตู 6.4 คิว Inverter',price:5990,qty:2,cat:'🧊 ตู้เย็น · เลือก 1 (ซื้อ 2)',note:'สี Inox · รุ่น HRTN5198MXTH · เลือกแข่งกับ Toshiba 8.4 คิว',links:['https://www.powerbuy.co.th/th/product/HITACHI-Double-Doors-Refrigerator-6-4-Cubic-Inverter-Inox-HRTN5198MXTH-297647']},
+  {id:'i35',done:false,name:'ตู้เย็น Toshiba 2 ประตู 8.4 คิว Inverter',price:7290,qty:2,cat:'🧊 ตู้เย็น · เลือก 1 (ซื้อ 2)',note:'สีเงินเข้ม · รุ่น GR-RT310WE-PMTH(50) · เลือกแข่งกับ Hitachi 6.4 คิว',links:['https://www.powerbuy.co.th/th/product/TOSHIBA-Double-Doors-Refrigerator-8-4-Cubic-Inverter-Dark-Silver-GR-RT310WE-PMTH50-310671']},
+
+  {id:'i02',done:false,name:'ทีวี Hisense E7Q 43"',price:7490,qty:4,cat:'📺 ทีวี 43 นิ้ว · เลือก 1 (ซื้อ 4)',note:'สมาร์ททีวี 4K QLED รุ่น 43E7Q ปี 2026 · เลือกแข่งกับ Samsung Q7F 43"',links:['https://www.powerbuy.co.th/th/product/HISENSE-TV-E7Q-Smart-TV-43-Inch-4K-QLED-43E7Q-2026-311137']},
+  {id:'i03',done:false,name:'ทีวี Samsung Q7F 43"',price:8591,qty:4,cat:'📺 ทีวี 43 นิ้ว · เลือก 1 (ซื้อ 4)',note:'สมาร์ททีวี 4K QLED รุ่น QA43Q7F4AKXXT ปี 2025 · เลือกแข่งกับ Hisense E7Q 43"',links:['https://www.powerbuy.co.th/th/product/SAMSUNG-TV-Q7F-Smart-TV-43-Inch-4K-QLED-QA43Q7F4AKXXT-2025-305318']},
+
+  {id:'i04',done:false,name:'ทีวี Hisense E7Q 55"',price:10990,qty:2,cat:'📺 ทีวี 55 นิ้ว · เลือก 1 (ซื้อ 2)',note:'4K QLED รุ่นเดิม E7Q ขนาด 55" · ลิ้งค์เป็นรุ่น 43" ไว้อ้างอิง ต้องหาหน้า 55"',links:['https://www.powerbuy.co.th/th/product/HISENSE-TV-E7Q-Smart-TV-43-Inch-4K-QLED-43E7Q-2026-311137']},
+  {id:'i05',done:false,name:'ทีวี Samsung Q7F 55"',price:12990,qty:2,cat:'📺 ทีวี 55 นิ้ว · เลือก 1 (ซื้อ 2)',note:'4K QLED รุ่นเดิม Q7F ขนาด 55" · ลิ้งค์เป็นรุ่น 43" ไว้อ้างอิง ต้องหาหน้า 55"',links:['https://www.powerbuy.co.th/th/product/SAMSUNG-TV-Q7F-Smart-TV-43-Inch-4K-QLED-QA43Q7F4AKXXT-2025-305318']},
+
+  {id:'i06',done:false,name:'ขาแขวนทีวีติดเพดาน Synchro CL-65',price:2990,qty:1,cat:'🔩 ขาแขวนทีวี · เลือก 1',note:'รองรับ 32–65 นิ้ว · เลือกแข่งกับ mmount MMOUNT-CB',links:['https://www.powerbuy.co.th/th/product/SYNCHRO-Ceiling-TV-Mount-32-65-Inch-CL-65-312472']},
+  {id:'i07',done:false,name:'ขาแขวนทีวีติดเพดาน mmount MMOUNT-CB',price:5500,qty:1,cat:'🔩 ขาแขวนทีวี · เลือก 1',note:'รองรับ 22–55 นิ้ว · เลือกแข่งกับ Synchro CL-65',links:['https://www.powerbuy.co.th/th/product/mmount-tv-wall-mount-22-55-mmount-cb-282257']},
+
+  {id:'i08',done:false,name:'ตู้เอกสาร',price:0,qty:3,cat:'🪑 เฟอร์นิเจอร์/สำนักงาน',note:'',links:[]},
+  {id:'i09',done:false,name:'ตู้ลิ้นชัก 3 ชั้น มีล้อ',price:0,qty:6,cat:'🪑 เฟอร์นิเจอร์/สำนักงาน',note:'มีล้อ เอาไว้ใต้โต๊ะ',links:[]},
+  {id:'i10',done:false,name:'ชั้นวางของ 4 ชั้น',price:0,qty:2,cat:'🪑 เฟอร์นิเจอร์/สำนักงาน',note:'',links:[]},
+
+  {id:'i11',done:false,name:'ถังขยะ',price:0,qty:6,cat:'🧹 ของใช้ทั่วไป',note:'',links:[]},
+  {id:'i12',done:false,name:'ถุงขยะ',price:0,qty:4,cat:'🧹 ของใช้ทั่วไป',note:'หน่วย: แพ็คใหญ่',links:[]},
+  {id:'i13',done:false,name:'ชุดไม้กวาด + ที่ตักผง',price:0,qty:2,cat:'🧹 ของใช้ทั่วไป',note:'',links:[]},
+  {id:'i14',done:false,name:'ไม้ถูพื้น + ถังบิด',price:0,qty:2,cat:'🧹 ของใช้ทั่วไป',note:'ชุดถังปั่น/ถังบิด',links:[]},
+  {id:'i15',done:false,name:'น้ำยาถูพื้น',price:0,qty:3,cat:'🧹 ของใช้ทั่วไป',note:'',links:[]},
+  {id:'i16',done:false,name:'น้ำยาเช็ดกระจก',price:0,qty:2,cat:'🧹 ของใช้ทั่วไป',note:'',links:[]},
+  {id:'i17',done:false,name:'ทิชชู่ม้วน (แพ็คใหญ่)',price:0,qty:4,cat:'🧹 ของใช้ทั่วไป',note:'',links:[]},
+  {id:'i18',done:false,name:'กล่องทิชชู่',price:0,qty:6,cat:'🧹 ของใช้ทั่วไป',note:'',links:[]},
+  {id:'i19',done:false,name:'เจลแอลกอฮอล์ล้างมือ',price:0,qty:4,cat:'🧹 ของใช้ทั่วไป',note:'',links:[]},
+  {id:'i20',done:false,name:'น้ำยาล้างจาน + ฟองน้ำ',price:0,qty:2,cat:'🧹 ของใช้ทั่วไป',note:'',links:[]},
+
+  {id:'i21',done:false,name:'กาต้มน้ำร้อนไฟฟ้า',price:0,qty:1,cat:'🤔 ยังไม่แน่ใจ',note:'',links:[]},
+  {id:'i22',done:false,name:'ตู้กดน้ำร้อน-เย็น',price:0,qty:1,cat:'🤔 ยังไม่แน่ใจ',note:'',links:[]},
+  {id:'i23',done:false,name:'แก้วน้ำ + แก้วกาแฟ',price:0,qty:2,cat:'🤔 ยังไม่แน่ใจ',note:'',links:[]},
+  {id:'i24',done:false,name:'เซ็ตช้อนส้อม จานชาม',price:0,qty:1,cat:'🤔 ยังไม่แน่ใจ',note:'',links:[]},
+  {id:'i25',done:false,name:'ชุดชา–กาแฟ',price:0,qty:1,cat:'🤔 ยังไม่แน่ใจ',note:'',links:[]},
+  {id:'i26',done:false,name:'ไมโครเวฟ',price:0,qty:1,cat:'🤔 ยังไม่แน่ใจ',note:'',links:[]},
+  {id:'i27',done:false,name:'ถาด/กล่องเก็บของในครัว',price:0,qty:2,cat:'🤔 ยังไม่แน่ใจ',note:'',links:[]},
+  {id:'i28',done:false,name:'ไวท์บอร์ด',price:0,qty:2,cat:'🤔 ยังไม่แน่ใจ',note:'',links:[]},
+  {id:'i29',done:false,name:'นาฬิกาแขวนผนัง',price:0,qty:2,cat:'🤔 ยังไม่แน่ใจ',note:'',links:[]},
+  {id:'i30',done:false,name:'ปฏิทิน',price:0,qty:1,cat:'🤔 ยังไม่แน่ใจ',note:'',links:[]},
+  {id:'i31',done:false,name:'กล่องปฐมพยาบาล',price:0,qty:1,cat:'🤔 ยังไม่แน่ใจ',note:'',links:[]},
+  {id:'i32',done:false,name:'ถังดับเพลิง',price:0,qty:1,cat:'🤔 ยังไม่แน่ใจ',note:'',links:[]},
+  {id:'i33',done:false,name:'ชุดเครื่องมือพื้นฐาน',price:0,qty:1,cat:'🤔 ยังไม่แน่ใจ',note:'ไขควง, คีม, ตลับเมตร/เทปวัดระยะ',links:[]},
+  {id:'i34',done:false,name:'ที่เสียบปากกา',price:0,qty:10,cat:'🤔 ยังไม่แน่ใจ',note:'',links:[]},
+];
+
+/* ---------- utf8-safe base64 ---------- */
+function toB64(str){ return btoa(String.fromCharCode(...new TextEncoder().encode(str))); }
+function fromB64(b64){ return new TextDecoder().decode(Uint8Array.from(atob(b64), c=>c.charCodeAt(0))); }
+
+/* ---------- storage ---------- */
+function load(){
+  const hash = location.hash;
+  if(hash.startsWith('#d=')){
+    try{
+      const decoded = JSON.parse(fromB64(decodeURIComponent(hash.slice(3))));
+      if(Array.isArray(decoded)){
+        items = decoded; linkMode = true;
+        localStorage.setItem(KEY, JSON.stringify(items));
+        toast('เปิดจากลิ้งค์ — แก้ไขได้เลย ✨');
+      }
+    }catch(e){ console.warn('bad link data', e); }
+  } else {
+    const saved = localStorage.getItem(KEY);
+    if(saved){ try{ items = JSON.parse(saved) || SEED.slice(); }catch(e){ items = SEED.slice(); } }
+    else { items = SEED.slice(); localStorage.setItem(KEY, JSON.stringify(items)); }
+  }
+  document.getElementById('linkbanner').classList.toggle('show', linkMode);
+}
+
+function save(){
+  localStorage.setItem(KEY, JSON.stringify(items));
+  if(linkMode) syncHash();   // โหมดลิ้งค์: อัปเดตข้อมูลในแถบที่อยู่ทันที
+}
+function syncHash(){
+  const h = '#d=' + encodeURIComponent(toB64(JSON.stringify(items)));
+  history.replaceState(null, '', location.pathname + location.search + h);
+}
+
+/* ---------- helpers ---------- */
+const baht = n => '฿' + (Math.round(n*100)/100).toLocaleString('th-TH');
+const uid = () => 'i' + Date.now().toString(36) + Math.floor(performance.now()).toString(36);
+function esc(s){ return (s||'').replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+/* ---------- render (จัดกลุ่มตามหมวด) ---------- */
+function render(){
+  const q = (document.getElementById('q').value||'').trim().toLowerCase();
+  let total=0, doneSum=0, doneCount=0, leftSum=0, leftCount=0;
+  for(const it of items){
+    const line = (it.price||0) * (it.qty||1);
+    total += line;
+    if(it.done){ doneSum+=line; doneCount++; } else { leftSum+=line; leftCount++; }
+  }
+  document.getElementById('s-total').innerHTML = baht(total) + ' <small>'+items.length+' รายการ</small>';
+  document.getElementById('s-done').innerHTML  = baht(doneSum) + ' <small>'+doneCount+' ชิ้น</small>';
+  document.getElementById('s-left').innerHTML  = baht(leftSum) + ' <small>'+leftCount+' ชิ้น</small>';
+
+  // datalist หมวด
+  const cats = [...new Set(items.map(i=>i.cat).filter(Boolean))];
+  document.getElementById('cats').innerHTML = cats.map(c=>`<option value="${esc(c)}">`).join('');
+
+  const filtered = items.filter(it=>{
+    if(!q) return true;
+    return (it.name+' '+(it.cat||'')+' '+(it.note||'')).toLowerCase().includes(q);
+  });
+
+  const box = document.getElementById('groups');
+  if(filtered.length===0){
+    box.innerHTML = `<div class="empty"><div class="big">🛒</div>${items.length? 'ไม่พบรายการที่ค้นหา':'ยังไม่มีของในรายการ<br>กดปุ่ม ＋ เพื่อเพิ่มเลยค่ะ'}</div>`;
+    return;
+  }
+
+  // จัดกลุ่มตามหมวด
+  const groups = {};
+  for(const it of filtered){
+    const c = it.cat || 'ไม่มีหมวด';
+    (groups[c] = groups[c] || []).push(it);
+  }
+  // ลำดับหมวด: ตาม CAT_ORDER ก่อน แล้วที่เหลือเรียงตามที่เจอ
+  const seen = filtered.map(i=>i.cat||'ไม่มีหมวด');
+  const order = [...new Set([...CAT_ORDER.filter(c=>groups[c]), ...seen])];
+
+  box.innerHTML = order.filter(c=>groups[c]).map(cat=>{
+    const list = groups[cat].slice().sort((a,b)=>(a.done?1:0)-(b.done?1:0));
+    const sub = list.reduce((s,it)=> s + (it.price||0)*(it.qty||1), 0);
+    const subHtml = sub>0 ? `<span class="gsub">${baht(sub)}</span>` : '';
+    return `<div class="group">
+      <div class="ghead">
+        <span class="gname">${esc(cat)}</span>
+        <span class="gcount">${list.length} รายการ</span>
+        ${subHtml}
+      </div>
+      <ul class="list">${list.map(itemHtml).join('')}</ul>
+    </div>`;
+  }).join('');
+}
+
+function itemHtml(it){
+  const line = (it.price||0)*(it.qty||1);
+  const priceHtml = line>0 ? `<span class="price">${baht(line)}</span>` : `<span class="price zero">ยังไม่ใส่ราคา</span>`;
+  const links = (it.links||[]).filter(Boolean).map((u,i)=>{
+    let host=u; try{ host=new URL(u).hostname.replace('www.',''); }catch(e){}
+    return `<a class="link" href="${esc(u)}" target="_blank" rel="noopener">🔗 ${esc(host||('ลิ้งค์ '+(i+1)))}</a>`;
+  }).join('');
+  return `<li class="item ${it.done?'done':''}">
+    <div class="check ${it.done?'on':''}" onclick="toggle('${it.id}')">${it.done?'✓':''}</div>
+    <div class="body" onclick="openEdit('${it.id}')">
+      <div class="row1">
+        <span class="name">${esc(it.name)}</span>
+        ${priceHtml}
+      </div>
+      <div class="meta">
+        <span class="chip">×${it.qty||1}</span>
+        ${it.price?`<span class="chip">@${baht(it.price)}</span>`:''}
+      </div>
+      ${it.note?`<div class="note">${esc(it.note)}</div>`:''}
+      ${links?`<div class="links" onclick="event.stopPropagation()">${links}</div>`:''}
+    </div>
+  </li>`;
+}
+
+/* ---------- actions ---------- */
+function toggle(id){
+  const it = items.find(i=>i.id===id);
+  if(it){ it.done = !it.done; save(); render(); }
+}
+
+function openAdd(){
+  document.getElementById('sheetTitle').textContent = 'เพิ่มของ';
+  document.getElementById('f-id').value = '';
+  document.getElementById('f-name').value = '';
+  document.getElementById('f-price').value = '';
+  document.getElementById('f-qty').value = '';
+  document.getElementById('f-cat').value = '';
+  document.getElementById('f-note').value = '';
+  document.getElementById('f-links').value = '';
+  document.getElementById('delBtn').style.display = 'none';
+  openSheet();
+  setTimeout(()=>document.getElementById('f-name').focus(),50);
+}
+
+function openEdit(id){
+  const it = items.find(i=>i.id===id);
+  if(!it) return;
+  document.getElementById('sheetTitle').textContent = 'แก้ไขของ';
+  document.getElementById('f-id').value = it.id;
+  document.getElementById('f-name').value = it.name||'';
+  document.getElementById('f-price').value = it.price||'';
+  document.getElementById('f-qty').value = it.qty||'';
+  document.getElementById('f-cat').value = it.cat||'';
+  document.getElementById('f-note').value = it.note||'';
+  document.getElementById('f-links').value = (it.links||[]).join('\n');
+  document.getElementById('delBtn').style.display = '';
+  openSheet();
+}
+
+function saveItem(){
+  const name = document.getElementById('f-name').value.trim();
+  if(!name){ toast('ใส่ชื่อสินค้าก่อนนะคะ'); return; }
+  const id = document.getElementById('f-id').value;
+  const data = {
+    name,
+    price: parseFloat(document.getElementById('f-price').value)||0,
+    qty: parseInt(document.getElementById('f-qty').value)||1,
+    cat: document.getElementById('f-cat').value.trim(),
+    note: document.getElementById('f-note').value.trim(),
+    links: document.getElementById('f-links').value.split('\n').map(s=>s.trim()).filter(Boolean),
+  };
+  if(id){
+    Object.assign(items.find(i=>i.id===id), data);
+  } else {
+    items.push({ id: uid(), done:false, ...data });
+  }
+  save(); render(); closeSheet();
+  toast(id?'บันทึกแล้ว ✨':'เพิ่มแล้ว ✨');
+}
+
+function deleteCurrent(){
+  const id = document.getElementById('f-id').value;
+  if(!id) return;
+  if(!confirm('ลบรายการนี้?')) return;
+  items = items.filter(i=>i.id!==id);
+  save(); render(); closeSheet();
+  toast('ลบแล้ว');
+}
+
+function openSheet(){ document.getElementById('scrim').classList.add('open'); }
+function closeSheet(){ document.getElementById('scrim').classList.remove('open'); }
+document.getElementById('scrim').addEventListener('click', e=>{ if(e.target.id==='scrim') closeSheet(); });
+
+/* ---------- share / export / import ---------- */
+async function shareLink(){
+  if(items.length===0){ toast('ยังไม่มีของให้แชร์'); return; }
+  linkMode = true;
+  document.getElementById('linkbanner').classList.add('show');
+  syncHash();
+  const url = location.href;
+  try{
+    await navigator.clipboard.writeText(url);
+    toast('คัดลอกลิ้งค์แล้ว — เปิด/แก้ที่เครื่องอื่นได้เลย 🔗');
+  }catch(e){
+    prompt('คัดลอกลิ้งค์นี้:', url);
+  }
+}
+
+function exportJSON(){
+  const blob = new Blob([JSON.stringify(items,null,2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'shopping-list.json';
+  a.click();
+  toast('ดาวน์โหลดไฟล์สำรองแล้ว');
+}
+
+function importJSON(e){
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = ()=>{
+    try{
+      const data = JSON.parse(reader.result);
+      if(!Array.isArray(data)) throw 0;
+      if(items.length && !confirm('นำเข้าทับรายการเดิม?')) return;
+      items = data;
+      save(); render();
+      toast('นำเข้าสำเร็จ ✨');
+    }catch(err){ toast('ไฟล์ไม่ถูกต้อง'); }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+}
+
+/* ---------- toast ---------- */
+let toastTimer;
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.classList.remove('show'), 2400);
+}
+
+/* ---------- ประตูล็อกอิน (soft gate) ---------- */
+const PASSWORD = 'fortal';
+const AUTH_KEY = 'fortal.auth';
+function checkAuth(){
+  if(localStorage.getItem(AUTH_KEY)==='1'){
+    document.getElementById('gate').classList.add('hide');
+  } else {
+    setTimeout(()=>document.getElementById('pw').focus(), 60);
+  }
+}
+function tryUnlock(){
+  const v = (document.getElementById('pw').value||'').trim();
+  if(v === PASSWORD){
+    localStorage.setItem(AUTH_KEY,'1');
+    document.getElementById('gate').classList.add('hide');
+    document.getElementById('gateerr').textContent='';
+  } else {
+    document.getElementById('gateerr').textContent = 'รหัสผ่านไม่ถูกต้อง ลองอีกครั้งนะคะ';
+    document.getElementById('pw').value='';
+    document.getElementById('pw').focus();
+  }
+}
+
+/* ---------- boot ---------- */
+checkAuth();
+load();
+render();
+</script>
+</body>
+</html>
