@@ -287,9 +287,10 @@ function load(){
     try{
       const decoded = JSON.parse(fromB64(decodeURIComponent(hash.slice(3))));
       if(Array.isArray(decoded)){
-        items = decoded; linkMode = true;
+        items = decoded;
         localStorage.setItem(KEY, JSON.stringify(items));
-        toast('เปิดจากลิ้งค์ — แก้ไขได้เลย ✨');
+        history.replaceState(null, '', location.pathname + location.search); // ล้าง #d=... ให้ URL สั้นสะอาด
+        toast('เปิดจากลิ้งค์ — บันทึกลงเครื่องนี้แล้ว แก้ไขได้เลย ✨');
       }
     }catch(e){ console.warn('bad link data', e); }
   } else {
@@ -463,10 +464,9 @@ document.getElementById('scrim').addEventListener('click', e=>{ if(e.target.id==
 /* ---------- share / export / import ---------- */
 async function shareLink(){
   if(items.length===0){ toast('ยังไม่มีของให้แชร์'); return; }
-  linkMode = true;
-  document.getElementById('linkbanner').classList.add('show');
-  syncHash();
-  const url = location.href;
+  // สร้างลิ้งค์ที่ฝังข้อมูลเฉพาะตอนแชร์ — ไม่ยัดลง address bar (URL หน้าเว็บยังสั้นเหมือนเดิม)
+  const h = '#d=' + encodeURIComponent(toB64(JSON.stringify(items)));
+  const url = location.origin + location.pathname + location.search + h;
   try{
     await navigator.clipboard.writeText(url);
     toast('คัดลอกลิ้งค์แล้ว — เปิด/แก้ที่เครื่องอื่นได้เลย 🔗');
